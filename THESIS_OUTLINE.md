@@ -16,6 +16,8 @@ The LaTeX chapters contain the concise proposal. This document records the reaso
 - **Repetition:** seven runs yield 392 reconstructed paths, not 392 independent field trials. Paths share legs; seconds share paths. Show per-run variability, describe remaining dependence and avoid overstating precision or generalization.
 - **Scope decisions:** keep GRU/MLP work out of the thesis unless supervisors explicitly reopen it. Do not revive the paused simulator. Existing synthetic sensitivity work belongs in Appendix E, with at most a short cross-reference in 7.8.
 
+See the [experimental gap checklist](#experimental-gap-checklist) for outstanding evidence, figures and reporting decisions by section.
+
 ## 1. Introduction
 
 Keep the opening brief: avalanche risk, urgency, standard transceivers, a possible complementary role for LoRa and the field data needed to assess it. Source any statement about climate trends. Leave the full operational definition to 6.1. End with contributions and a roadmap.
@@ -26,7 +28,7 @@ Keep the opening brief: avalanche risk, urgency, standard transceivers, a possib
 | RQ2. How does changing walking direction affect accuracy and the ability to distinguish left from right? | Straight versus 45, 90 and 135 degree turns; before versus after | 7.4-7.6 |
 | RQ3. What does a second receiver add compared with either receiver alone? | Shoulder, waist and both on matched observations | 7.5 |
 | RQ4. To what extent can learning-based signal processing improve Bayesian direction estimation? | Compare ESN processing with temporal averaging and their ensemble on matched validation observations | 7.1 |
-| RQ5. How reliable are estimates and uncertainty measures across observed conditions? | Coverage, width, geometry, cross-transfer and previously unseen legs | 7.6-7.8 |
+| RQ5. How reliable are estimates and uncertainty measures across observed conditions? | Coverage, width, geometry, cross-transfer and legs held out from fitting | 7.6-7.8 |
 
 ## 2. Avalanche Search and Rescue
 
@@ -101,7 +103,7 @@ Draw both branches feeding the final estimate. Explain parameter fitting, hyperp
 
 ### 6.6 Validation Strategy
 
-Separate leave-one-run-out development checks from cross-transfer. Fit north to evaluate south and conversely in the final test. Exclude the 12 held-out legs and adjacent transitions from fitting. Explain leakage checks, selection history and what was frozen. The runs informed development; only a subset of paths contains previously unseen legs.
+Separate leave-one-run-out development checks from cross-transfer. Fit north to evaluate south and conversely in the final test. Exclude the 12 held-out legs and adjacent transitions from fitting. Explain leakage checks, selection history and what was frozen. Early descriptive summaries included all 112 legs. Exclusion from fitting does not establish that nobody examined those measurements.
 
 ### 6.7 Final Experimental Protocol
 
@@ -165,7 +167,7 @@ Follow the probability map through three moments on one path. Draw the bearing a
 
 ### 7.8 Robustness and Generalization (RQ5; slides 5, 29 and backup)
 
-Compare the 78 paths touching at least one of the 12 previously unseen legs with the other 314. Show matched comparisons and their spread. Check consistency by run and cross, the 49 joined versus continuously recorded paths (64.7 versus 64.0 degrees in the deck), and cold start versus whole-run memory. Do not claim equivalence from a small difference or external validation from two crosses at one site.
+Compare the 78 paths touching at least one of the 12 legs held out from fitting with the other 314. Show matched comparisons and their spread. Check consistency by run and cross, the 49 joined versus continuously recorded paths (64.7 versus 64.0 degrees in the deck), and cold start versus whole-run memory. Do not claim equivalence from a small difference or external validation from two crosses at one site.
 
 ### 7.9 Summary of Experimental Findings (slide 33)
 
@@ -210,3 +212,81 @@ Source files under the workspace's `ms_thesis_drafts` directory:
 - `08_filter\FREEZE.md` and `README.md`: architecture, fitting, model selection and single-receiver experiments. The later path protocol supersedes the old test design.
 - `01_dataset_creation` through `06_feature_selection`: campaign processing, exploratory analyses, sampling, splits and feature rationale.
 - `09_sensitivity\README.md`: scope and limitations of synthetic analysis.
+
+## Experimental gap checklist
+
+**Audit: 27 December 2026.** All five questions have experimental evidence. Writing can start now. The open items below require field-record checks, analysis of saved data, figure preparation or reporting, not a new campaign or model training. Check an item when its evidence is recorded in the thesis or, if unavailable, its absence and consequences are explicit.
+
+Paths below are relative to `ms_thesis_drafts` unless noted. **Final** means `10_path_test\data\output\20261129T131721Z_path_test_final`; **Fit** means `10_path_test\data\output\20261203T233633Z_fit_check`. Use `Final\stats` and `Final\figures`, not the rehearsal, temporary copies or slide transcriptions. The numerical checks below are for reproducing the proposed tables, not additional independent experiments.
+
+### Chapter 4 and Appendix A: recover or qualify field information
+
+- [ ] **4.1 Site and conditions.** Use the workspace's `dataset lorasnow 2026\Note di campo` and `Posizione TARGET` for the 17-18 March Fuciade runs. Separate other sites, later equipment changes and drone tests. Confirm elevation, terrain, mound dimensions and any recorded weather, snow state or temperature. Mark unrecorded conditions as unknown; do not infer them from signal strength. Adapt `02_plots\output_slides\slide_map.png` with scale, north, both crosses, arm labels and target positions consistent with 7.6.
+- [ ] **4.2 Hardware.** Draw or source a photograph of both front-mounted receivers, phone and buried transmitters. Label vertical depth separately from lateral distance. Field-note checks: A1 120 cm vertical up, B2 270 cm horizontal pointing north, C3 165 cm vertical down. Confirm the receiver ID-to-placement mapping, device and antenna models, mounting, transmit power, frequency, bandwidth, spreading factor, coding rate and packet schedule against the configuration actually used. Firmware defaults alone are not evidence of field settings.
+- [ ] **4.3 Protocol.** Build a run table with day, run ID, cross, walking order, duration, checkpoints and corrections. Explain the recorded arm-label rotation and how the correction was applied. Distinguish 112 recorded legs from the 392 later reconstructions; identify the 49 consecutive pairs.
+- [ ] **4.4 Processing.** Reconcile `01_dataset_creation\data\processed\validation_report.json`, `checkpoints.csv` and the analysis inputs. Of 574,242 log rows, 403,803 fell outside selected segments and 170,439 were retained. Break the latter down by leg/transition and explain the 396 invalid distances and 14,895 invalid angles. Do not subtract overlapping flags as separate exclusions. Document clock offsets, interpolation, checkpoint corrections, missing values and the final usable count for each analysis.
+- [ ] **4.5 Reference accuracy.** Document target survey method, coordinate systems, phone horizontal accuracy, timing precision and how heading and bearing are derived. Separate reported GPS accuracy from measured position error. State whether independent heading or body orientation was measured and how uncertain headings affect labels and scoring. Add a schema with units, source, online availability and label-only fields.
+
+### Chapter 5: establish the provenance of each exploratory figure
+
+- [ ] **5.1 Split and exposure.** `02_plots\output\leg_box_statistics.csv` and `04_sampling_rates\data\output\lora_streams.csv` cover all 112 legs. `08_filter\data\processed\seconds.csv` excludes the 12 held-out leg IDs. Use `05_split\splits\split.csv` to regenerate or verify model-motivating figures on the 100 development legs, excluding adjoining transitions where relevant. Record the input IDs and counts. Full-campaign quality summaries are appropriate if labeled as such. Regeneration cannot undo earlier exposure.
+- [ ] **5.1 Reception.** Adapt `sampling_rates.png` and `gap_histograms.png`. Report coverage, gap distributions and missing one-second bins by run, receiver and transmitter. Give the gap threshold and denominator. Without a verified transmission schedule or packet counters, report observed reception gaps, not a packet-loss percentage.
+- [ ] **5.2 Signal variability.** Consolidate the RSSI distributions by receiver and transmitter with run-level variation. Add aligned shoulder and waist traces for the same transmitter and leg, with raw readings, aggregation window, gaps and movement landmarks. State why the example was chosen.
+- [ ] **5.3 Distance.** Adapt the existing violin and run heatmap figures. Show spread and sample support at comparable distances, with common bins and axes across receivers and transmitters. Identify sparse bins and confounding by direction or cross. Keep measured and simulated path loss separate.
+- [ ] **5.4 Body shadow.** Extend `presentation_advancement\public\figures\body_shadow.png` to aligned panels for shoulder RSSI, waist RSSI and shoulder minus waist versus relative bearing. Use matched seconds, common angle bins, dispersion and counts; distinguish absolute level (dBm) from contrast (dB). Show whether patterns persist across crosses and transmitters.
+- [ ] **5.5-5.6 Ambiguity and feature choice.** Reuse `mirror.svg` and show how a second heading changes the mirror prediction. Select a before/after averaging trace and the relevant feature ablations from `03_statistical_analysis` and `06_feature_selection`. Explain the window choice using development evidence, not the final path ranking.
+
+### Chapter 6 and Appendices B-C: make the protocol reproducible
+
+- [ ] **6.1-6.4 Figures and parameter tables.** Adapt `slide_relative_direction.svg`, `slide_processing_pipeline.svg`, `build_steps.png`, `front_ends.png` and `esn_ensemble.svg` from the presentation folders. Include a worked prior-likelihood-posterior update. Specify grid, prior, likelihood, bias, speed and heading gates, missing-data rules, reset conditions, ESN inputs, targets, seeds, reservoir and readout settings. Separate fixed choices from fold-fitted parameters in `Final\fold_parameters*.csv`.
+- [ ] **6.5-6.7 Selection chronology.** Reconcile `08_filter\FREEZE.md`, its single-transmitter addendum, `10_path_test\PROTOCOL.md` and the final manifest. Name the actual selection criterion, code revision and amendments. Separate the unscored six-pair proposal, frozen path test and December reporting changes. Verify exclusion of held-out legs and touching transitions from fits, and that identifiers and truth labels do not enter prediction. Explain which GPS inputs are available online.
+- [ ] **6.8 Metric audit.** Use wrapped world-bearing error throughout. In `per_path.csv` use `world_final`, `world_gain`, `world_within30`, `world_within45`, `lrw_*` and `resolvedw_*`; check each other table's schema. Do not substitute `err_final`, `gain`, `lr_*` or figures ending in `_protocol`. For older validation outputs use `world_err_mean` where available, otherwise recompute from saved bearings or explicitly separate incompatible scores.
+- [ ] **6.8 Statistical conventions.** Use seven equally weighted run means for the primary display, with 95% t intervals (6 degrees of freedom); label run-resampling intervals separately. Give eligible seconds, paths and runs for each subset, especially side resolution and matched comparisons. Distinguish a mean interval from path dispersion and predictive arc width. Report paired differences on common observations, not differences between endpoints of separate intervals.
+
+### Chapter 7: complete two analyses from saved predictions
+
+#### Paired comparisons (7.1, 7.3 and 7.5)
+
+- [ ] Export a reproducible paired table or interval plot from `Final\stats\per_path.csv`. Match run, path, final ten seconds and transmitter for the radio models. Average the three separate transmitter scores, not the simultaneous `all` condition. Compare that average with the single `none` baseline on the same paths. For each run calculate reference error minus ensemble error, then report the mean difference, its 95% t interval and the number of positive run differences. Round only at the end. Include per-transmitter results in the supplement.
+
+Cold-start checks in degrees; positive means lower ensemble error. These are not the whole-run validation results for RQ4.
+
+| Reference | Mean difference | 95% paired interval | Runs favoring ensemble |
+|---|---:|---:|---:|
+| No signal | 30.1 | 21.4 to 38.8 | 7/7 |
+| Shoulder only | 11.7 | -7.5 to 30.9 | 3/7 |
+| Waist only | 15.5 | 3.5 to 27.6 | 7/7 |
+| M9 | -0.2 | -0.8 to 0.4 | 3/7 |
+| M10 | 0.6 | -0.2 to 1.4 | 5/7 |
+
+The shoulder comparison varies substantially by run. Neither component comparison establishes a clear cold-start ensemble advantage. An interval spanning zero does not demonstrate equivalence.
+
+#### Signed turns (7.4 and 7.6)
+
+- [ ] Plot ensemble `world_gain` by `turn_deg` rather than only `turn_abs`. Positive angles are right turns. Show separate A1, B2 and C3 panels and their balanced mean, with straight passages as the common control. Each signed angle has eight paths per run, each scored separately for three transmitters. Average within run before calculating intervals. For claims about differences, compute paired left-minus-right and turn-minus-straight contrasts within runs.
+
+Checks in degrees: last ten seconds before the turn minus final ten seconds, with 95% run-level t intervals. Straight passages improved by **8.5 (3.5 to 13.5)** without a heading change.
+
+| Magnitude | Left gain (95% interval) | Right gain (95% interval) |
+|---|---:|---:|
+| 45 degrees | 26.8 (21.2 to 32.5) | 13.7 (9.5 to 17.9) |
+| 90 degrees | 24.2 (15.9 to 32.5) | 19.8 (12.3 to 27.4) |
+| 135 degrees | 11.8 (3.5 to 20.1) | 23.3 (13.3 to 33.2) |
+
+Treat the asymmetry as exploratory. Check the start and exit arms, transmitter bearing and cross before interpreting it. Do not recommend a preferred turn direction from this site.
+
+### Chapter 7: assemble existing results
+
+- [ ] **7.1 Validation.** Use `Fit\FIT_REPORT.md`, `model_per_run.csv`, `dip_losses.csv`, `esn_losses.csv` and the fit figures. Present matched M9, M10 and ensemble results by run and cross, plus single-receiver development variants from `08_filter`. Distinguish fit residuals from bearing error, and whole-run transfer from cold starts. Report the original selection history even if the final ranking differs.
+- [ ] **7.2-7.3 Path and headline results.** Select the example with map, bearing arrows and windows, start- and turn-aligned curves, five-second zoom, signed histogram and final path distribution. Use `summary.csv` for means, intervals, medians and threshold fractions. The primary 46.6-degree result has a 95% run-level t interval of 37.4 to 55.9 degrees. Label seconds versus paths and keep the simultaneous and no-signal references distinct.
+- [ ] **7.4-7.5 Movement and receivers.** Combine the two new exports above with `summary_by_turn_abs.csv`, `leftright_receivers.png`, `leftright_resolved.png` and `receivers_turn.png`. Include eligibility, chance, unresolved cases and the 10/20/30-second cutoffs. Distinguish the receiver comparison from the effect of a turn within each configuration.
+- [ ] **7.6 Spatial explanation.** Select a main-text matrix and matching map; put full device matrices, maps and example paths in Appendix D. Use `GEOMETRY.md` and `matrix_correlation.csv` for unrotated and rotated comparisons, intervals and the post-hoc choice of alignment. State which patterns remain unexplained.
+- [ ] **7.7 Calibration.** Pair `arc_moments.png` and `arc_how.png` with `arc_summary.csv` and `arc_by_width.csv`. Report nominal versus observed 50% and 90% coverage, width and error by phase and device. Check whether each statistic refers to the posterior region or the displayed arc; do not mix their coverage columns.
+- [ ] **7.8 Robustness.** Distinguish the raw 78/314 split from the matched start/exit comparison in `unseen_matched.csv`. Report contributing runs and spread. Use the world-bearing columns of `stitch_check.csv` for the 49 consecutive pairs and `whole_run_final_seconds.csv` for matched memory comparisons. Do not interpret the 49-pair mean as the primary last-ten-second score.
+- [ ] **7.9, Chapters 8-9.** Write the five-row evidence table before drafting conclusions. Retain mixed findings on ESN and shoulder-only performance, improvement on straight paths and broad arcs. Address prior exposure, shared legs, seven runs, GPS uncertainty, instantaneous joins and confounded device properties. Reserve independent sites, operators, continuous turns and rescue outcomes for future work.
+
+### Before submission: figures and evidence archive
+
+- [ ] **Figure review.** Record each figure's section, source table, script, split, metric, units, exclusions and interval method. Check rendered figures at thesis column width for legibility, clipping, consistent arm names, transmitter order, colors, axes and legends. Prefer vector originals where available. Replace slide-only wording, including claims that held-out legs were never examined.
+- [ ] **Appendices A-E.** Cross-reference the schema and correction log, fitted parameter tables, validation ablations, full spatial results and existing `09_sensitivity` outputs. Label synthetic findings separately and state the assumptions shared by generator and estimator.
+- [ ] **Appendix F.** `10_path_test\data` is not tracked in the drafts repository. Preserve the final and fit outputs outside the working copy with checksums, including manifests, supplements, split files, frozen configurations, fitted parameters, predictions, posterior files and figure sources. Record software versions, exact revisions, input locations and commands for the two new analyses as well as existing figures. Verify that the headline table and a representative figure can be regenerated from the archive.

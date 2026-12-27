@@ -1,19 +1,42 @@
 % !TeX root = main.tex
 % Writing guidance:
 % - Define the prediction task, inputs, outputs and ground-truth requirements.
-% - Describe simple baselines and the models, their strengths and limitations,
-%   configuration and hyperparameters; use tables where helpful.
+% - Distinguish the ESN's role in the filter from the final ensemble.
 % - Explain preprocessing, data splits, evaluation metrics and the experimental
 %   procedure. Avoid leakage between related measurements.
 % - Consider held-out locations or campaigns where the dataset permits it.
 % - Choose metrics meaningful to the intended rescue scenario.
 \chapter{Methodology and Experimental Design}
-\begin{itemize}
-\item Description of the prediction task, inputs, outputs, etc
-\item proposed models and approaches (including bibliography)
-\item data splits and preprocessing steps
-\item preliminary experiment with GRUs and MLPs
-\item Why the first experiment went wrong and lessons learned
-\item statistical approach with Bayesian grid filter and its rationale
 
+\section{Problem Formulation}
+A moving rescuer estimates the bearing of one static buried transmitter at a time. Define world bearing, walking heading, relative direction and the reference bearing used for scoring.
+
+\section{Data Preprocessing and Feature Construction}
+Per-second RSSI medians, missing observations, single-receiver level and shoulder-minus-waist contrast. GPS heading validity, segment averaging and turn detection.
+
+\section{Bayesian Grid Filter}
+Spatial grid and prior, body-shadow likelihood, rotation and segment bias. Sequential updates for a stationary target. Derive a bearing and an uncertainty arc from the posterior map.
+
+\section{Echo State Network (ESN)}
+Signal history, reservoir dynamics, readout target and fitting, resets at turns and integration into the filter's observation model.
+
+\section{Model Configurations and Fitting with One and Two Receivers}
+Compare the ten-second trailing mean and ESN front ends, their equal-weight ensemble and single-receiver variants. Document parameter estimation and the criteria for freezing the model.
+
+\section{Validation Strategy}
+Leave one run out or fit on one cross and evaluate on the other. Exclude held-out legs and adjacent transitions from fitting. Separate model selection from the final evaluation.
+
+\section{Final Experimental Protocol}
+\begin{itemize}
+\item Join recorded legs within each run: eight starts and seven exits yield 56 paths per run and 392 overall. Check reconstructed paths against consecutive recordings.
+\item Start each path without prior observations. Compare straight passages with turns of \(45^\circ\), \(90^\circ\) and \(135^\circ\) for each transmitter.
+\item Test the frozen two-receiver ensemble. Compare individual receivers and filter components, no signal, whole-run memory and all transmitters together on matched observations.
+\end{itemize}
+
+\section{Evaluation Metrics and Statistical Analysis}
+\begin{itemize}
+\item Absolute angular error between estimated and true bearings, signed error distributions and fractions within selected thresholds
+\item Final error: average the last ten seconds per path, then paths within runs, then the seven run means. Report variability and confidence intervals by run.
+\item Correct-side accuracy for targets \(30^\circ\) to \(150^\circ\) off the heading, time to resolve the side and improvement after turning
+\item Width and empirical coverage of the 50\% and 90\% uncertainty arcs
 \end{itemize}

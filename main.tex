@@ -21,7 +21,7 @@
 \newcommand{\thesisauthor}{Tommaso Colella}
 \newcommand{\thesisdegree}{Master of Science in Computer Science}
 \newcommand{\thesisdepartment}{Department of Computer Science}
-\newcommand{\thesissupervisor}{Annalisa Maggini\\Michele Girolami\\Stefano Chessa}
+\newcommand{\thesissupervisor}{Stefano Chessa\\Michele Girolami\\Annalisa Maggini}
 \newcommand{\thesisyear}{Academic Year 2025/2026}
 
 \begin{document}
@@ -31,10 +31,14 @@
 
 \frontmatter
 \input{abstract}
+{\singlespacing
 \tableofcontents
+\clearpage}
 \listoffigures
 
 \mainmatter
+% Compact spacing for the annotated outline, not the finished thesis.
+\begin{spacing}{1.2}
 \input{introduction}
 \input{search_and_rescue}
 \input{background}
@@ -44,8 +48,13 @@
 \input{results}
 \input{discussion}
 \input{conclusion}
+\end{spacing}
 
 \backmatter
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
 \bibliographystyle{ieeetr}
 \bibliography{references}
+
+\input{appendices}
 \end{document}

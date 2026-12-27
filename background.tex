@@ -6,24 +6,31 @@
 %   rationale, advantages and trade-offs of choosing LoRa.
 % - Review existing localization and search-and-rescue studies, including
 %   research involving snow-covered terrain.
-\chapter{Background}
+\chapter{State of the Art}
 
-\section{LoRa Technology}
+\section{LoRa Technology and Signal Strength Measurements}
 \begin{itemize}
-\item Overview of LoRa radio technology (what it is, how it works, why?)
-\item RSSI and its relevance to localization
-\item Propagation factors in mountainous and snow-covered terrain (bibliography, e.g. G. M. Bianco, R. Giuliano, G. Marrocco, F. Mazzenga, A. Mejia-Aguilar)
-\item Advantages and trade-offs of using LoRa for search and rescue
+\item LoRa modulation: range, data rate and energy trade-offs
+\item Received signal strength indicator (RSSI) as a measure of signal power
 \end{itemize}
-\section{Snow-Covered Terrain}
+
+\section{RSSI-Based Localization Techniques}
 \begin{itemize}
-\item Challenges of localization and search in snow-covered terrain
-\item Impact of snow on radio signal propagation
-\item Existing studies and findings related to snow-covered environments (bibliography)
+\item Range estimation, fingerprinting and direction estimation from mobile receivers
+\item Prior work on body shadowing, receiver diversity and sensor fusion
 \end{itemize}
-\section{Related Work}
+
+\section{Sequential Estimation and Learning Methods}
 \begin{itemize}
-\item Existing localization studies using LoRa
-\item SAR studies in mountainous and snow-covered terrain using LORA (research group bibliography)
-\item Integration of LoRa with other sensor technologies for SAR (such as this thesis)
+\item Bayesian grid filters for localization and sequential inference
+\item Reservoir computing, echo state networks and hybrid observation models
 \end{itemize}
+
+\section{LoRa Applications in Search and Rescue}
+\begin{itemize}
+\item Field studies of mountain path loss and radio propagation through snow, including work by Bianco and colleagues
+\item Published LoRa decision-support methods for avalanche victim localization
+\end{itemize}
+
+\section{Research Gap}
+Compare sensors, datasets, outputs and evaluation protocols across studies. What evidence exists for bearing estimation from a moving receiver, especially after a change of heading?

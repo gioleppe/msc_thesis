@@ -1,18 +1,25 @@
 % !TeX root = main.tex
 % Writing guidance:
 % - Introduce avalanche danger, the localization problem and motivation.
-% - Define the intended rescue scenario, available information and model output.
+% - Leave the formal task definition to Chapter 6.
 % - Explain the system's intended role alongside existing rescue equipment.
 % - State the research questions, contributions and thesis roadmap.
 \chapter{Introduction}
 
 \begin{itemize}
-\item Avalanche danger in mountainous regions... threat \& risk to human life
-\item climate change affecting avalanche frequency 
-\item SAR Operations needed to locate and rescue individuals affected by avalanches
-\item Current technologies and methods used in avalanche search and rescue operations are somewhat limited
-\item Collected data may help in improving SAR for avalanche victims
-\item This thesis will explore...
-\item The intended rescue scenario, available information, and model output will be defined
-\item Chapters outline and structure of the thesis
+\item Avalanche risk in the mountains and the role of climate change
+\item Why rapid localization matters in avalanche search and rescue (SAR)
+\item How LoRa could complement standard avalanche transceivers during the initial search
+\item Why assessing this role requires field measurements of LoRa signal strength from buried transmitters
 \end{itemize}
+
+\noindent\textbf{Research questions}
+\begin{enumerate}
+\item[RQ1] How accurately can a moving rescuer estimate the bearing of a buried transmitter from LoRa measurements?
+\item[RQ2] How does changing walking direction affect accuracy and the ability to distinguish left from right?
+\item[RQ3] What does a second receiver add compared with either receiver alone?
+\item[RQ4] To what extent can learning-based signal processing improve Bayesian direction estimation?
+\item[RQ5] How reliable are the estimates and their uncertainty measures across the observed conditions?
+\end{enumerate}
+
+\noindent Contributions: field measurements, a sequential bearing estimator and a controlled comparison of search paths. Outline of the thesis.

@@ -1,12 +1,35 @@
 % !TeX root = main.tex
 % Writing guidance:
-% - Compare model and baseline results quantitatively using the chosen metrics.
+% - Separate validation comparisons from the frozen model's final test.
 % - Report uncertainty or variability where appropriate.
 % - Examine performance across relevant conditions supported by the data.
 \chapter{Results}
-\begin{itemize}
-\item bayesian filter experiments and results
-\item Comparison with baseline models (GRU and MLP)
-\item Comparison of model performance across different conditions (transfer to the other cross, 1 vs 3 tx, 1 vs 2 rx)
-\item Synthetical maps for sensitivity analysis
-\end{itemize}
+
+Report results separately for each transmitter and, where applicable, each receiver configuration. Use the same metrics on matched observations. Show aggregate results alongside individual transmitter results and report variability across measurement runs.
+
+\section{Model Validation and Selection}
+Compare the filter with and without the ESN for one and two receivers. Examine fitting errors and transfer between runs and crosses. Justify the frozen ensemble (RQ4).
+
+\section{Direction Estimation Along a Search Path}
+Start with one illustrated trajectory. Align all paths at the turn and compare initial, pre-turn and final windows per transmitter. Show signed error distributions, medians, means, intervals and threshold accuracy (RQ1).
+
+\section{Final Direction Estimation Performance}
+Report final angular error by transmitter and the mean of the individual tests. Compare with no signal, all three transmitters together and the individual filter components (RQ1).
+
+\section{Effect of Rescuer Movement and Turn Angle}
+Compare error reduction and left--right accuracy against straight passages and chance where appropriate. Show how quickly the side is resolved and how often it remains unresolved for each turn angle (RQ2).
+
+\section{Effect of Receiver Configuration}
+Compare shoulder, waist and both receivers on identical paths, seconds and transmitters. Does the benefit of turning change with the receiver configuration (RQ2--RQ3)?
+
+\section{Spatial and Geometrical Analysis of Localization Errors}
+Map start--exit matrices onto the two crosses. Explore recurring errors, transmitter geometry, mirror ambiguity, signal levels, rotation and asymmetry. Identify explanations developed after seeing the results (RQ2, RQ5).
+
+\section{Uncertainty Quantification and Calibration}
+Illustrate the map, bearing and arc at three points along a path. Compare nominal and observed coverage by transmitter. Do narrower arcs correspond to smaller errors (RQ5)?
+
+\section{Robustness and Generalization}
+Match paths containing previously unseen legs to comparable paths. Check consistency across runs and crosses, reconstruction against continuous recording and cold start against whole-run memory (RQ5).
+
+\section{Summary of Experimental Findings}
+Summarize each research question in a table with its comparison, main result, uncertainty and principal limitation.

@@ -7,11 +7,21 @@
 % - Separate descriptive observations from claims requiring experimental
 %   validation.
 \chapter{Exploratory Data Analysis}
-general overview of the dataset (size, coverage, stats, plots, etc)
-\begin{itemize}
-\item Dataset size and coverage
-\item Summary statistics of recorded variables
-\item Visualizations and plots to explore distributions and relationships
-\item Assessment of measurement variability and missing data
-\item Identification of potential biases and limitations
-\end{itemize}
+
+\section{Dataset Overview and Measurement Quality}
+Coverage by run and device, sampling intervals, missing packets and potential sources of bias.
+
+\section{LoRa Signal Statistics}
+RSSI distributions, temporal fluctuations and variability across receivers, transmitters and runs.
+
+\section{Signal Strength and Distance}
+Path loss and signal spread at comparable distances. Assess the limits of range estimation over the measured distances.
+
+\section{Body Shadowing and Directional Information}
+Compare shoulder and waist measurements by orientation. Examine whether their difference distinguishes signals arriving from ahead and behind.
+
+\section{Directional Ambiguity and Rescuer Movement}
+Illustrate why mirror locations can produce similar observations on a straight path and how a second heading could distinguish them.
+
+\section{Implications for Model Design}
+Motivate the choice of features, temporal averaging, Bayesian updates and ESN processing. State expectations for one and two receivers before presenting the tests.

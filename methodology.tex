@@ -11,8 +11,11 @@
 \section{Problem Formulation}
 A moving rescuer estimates the bearing of one static buried transmitter at a time. Define world bearing, walking heading, relative direction and the reference bearing used for scoring.
 
-\section{Data Preprocessing and Feature Construction}
-Per-second RSSI medians, missing observations, single-receiver level and shoulder-minus-waist contrast. GPS heading validity, segment averaging and turn detection.
+\section{Dataset Partitioning and Data Leakage Prevention}
+The original split grouped 112 legs into 56 inbound--outbound pairs from the same run. Six pairs were reserved for testing. Five folds divided the remaining 50 pairs into 40 for training and 10 for validation per fold. The original six-pair test was never scored. The final filter fits still excluded those 12 legs and adjacent transitions.
+
+\section{Signal Preprocessing and Normalization}
+Compute per-second median RSSI by receiver and transmitter. The single-receiver models average RSSI levels over the preceding ten seconds, including the current second. With both receivers, subtract waist from shoulder RSSI. One branch averages this contrast over the same window; the ESN divides it by a fixed \(10\,\mathrm{dB}\) and encodes missing inputs with zero and a separate indicator. No dataset mean or standard deviation is fitted. Document GPS heading validity, segment averaging and turn detection.
 
 \section{Bayesian Grid Filter}
 Spatial grid and prior, body-shadow likelihood, rotation and segment bias. Sequential updates for a stationary target. Derive a bearing and an uncertainty arc from the posterior map.
@@ -20,15 +23,17 @@ Spatial grid and prior, body-shadow likelihood, rotation and segment bias. Seque
 \section{Echo State Network (ESN)}
 Signal history, reservoir dynamics, readout target and fitting, resets at turns and integration into the filter's observation model.
 
-\section{Model Configurations and Fitting with One and Two Receivers}
+\section{Model Configurations and Parameter Estimation}
 Compare the ten-second trailing mean and ESN front ends, their equal-weight ensemble and single-receiver variants. Document parameter estimation and the criteria for freezing the model.
 
-\section{Validation Strategy}
-Leave one run out or fit on one cross and evaluate on the other. Exclude held-out legs and adjacent transitions from fitting. Separate model selection from the final evaluation.
+\section{Training, Cross-Validation and Model Selection}
+Compare models on the 100 development legs using leave-one-run-out validation (six runs for fitting, one for validation) and transfer between the north and south crosses. Select the ESN leak rate by leaving out one training run at a time. Explain how predictions for each training run are obtained from readouts fitted on the other runs. Distinguish model selection from the subsequent evaluation of the frozen ensemble.
 
 \section{Final Experimental Protocol}
 \begin{itemize}
+\item Fit on the four north runs to evaluate the south cross and on the three south runs to evaluate the north cross, subject to the exclusions above. Both crosses contributed to model development.
 \item Join recorded legs within each run: eight starts and seven exits yield 56 paths per run and 392 overall. Check reconstructed paths against consecutive recordings.
+\item Compare the 78 paths containing a reserved leg with the 314 using only development legs. Paths share legs and do not constitute 392 independent trials.
 \item Start each path without prior observations. Compare straight passages with turns of \(45^\circ\), \(90^\circ\) and \(135^\circ\) for each transmitter.
 \item Test the frozen two-receiver ensemble. Compare individual receivers and filter components, no signal, whole-run memory and all transmitters together on matched observations.
 \end{itemize}

@@ -4,6 +4,14 @@ An English-language LaTeX starting point for a University of Pisa master's
 thesis, adapted from the structure of the BSc thesis. The layout is not an
 official university template: check your degree programme's requirements.
 
+## Overleaf
+
+Upload `thesis-overleaf.tex` to a blank project, select it as the main document
+and compile with pdfLaTeX. This snapshot includes the logo and all chapters.
+To refresh it after editing the modular sources, run `python3 export_outline.py`.
+The export targets the current outline, which has no citations; use the modular
+project when adding a bibliography or new external figures.
+
 ## Getting started
 
 Edit the thesis details at the top of `main.tex`, then write the abstract and
@@ -47,4 +55,4 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-The generated PDF and auxiliary build files are ignored by Git.
+The annotated `main.pdf` is tracked. Other PDFs and auxiliary files are ignored.

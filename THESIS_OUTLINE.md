@@ -1,6 +1,6 @@
 # Master's thesis: outline and writing guide
 
-**Central question:** How accurately can a moving rescuer estimate the bearing of a buried LoRa transmitter, and when is that estimate informative?
+**Central question:** To what extent can LoRa signal strength measurements collected by a moving rescuer provide directional guidance towards a buried transmitter during the initial phase of avalanche search and rescue?
 
 Organize the thesis around the evidence, not the implementation timeline. Start with what the measurements reveal about body shadowing. Show why a straight walk can leave two mirror locations plausible. Explain how a sequential estimator combines observations from different headings. Test whether turns, a second receiver and an ESN help, then investigate errors and whether the uncertainty estimates identify unreliable bearings.
 
@@ -20,15 +20,27 @@ See the [experimental gap checklist](#experimental-gap-checklist) for outstandin
 
 ## 1. Introduction
 
-Keep the opening brief: avalanche risk, urgency, standard transceivers, a possible complementary role for LoRa and the field data needed to assess it. Source any statement about climate trends. Leave the full operational definition to 6.1. End with contributions and a roadmap.
+### 1.1 Motivation and Research Context
+
+Keep the opening brief: avalanche risk, urgency, standard transceivers, a possible complementary role for LoRa and the field data needed to assess it. Source any statement about climate trends. Leave the full operational definition to 6.1.
+
+### 1.2 Research Objectives and Questions
+
+Introduce the central question above and two supporting questions. Distinguish the original rescue problem from the specific methods and comparisons developed during the research.
 
 | Question | Comparison or evidence | Results |
 |---|---|---|
-| RQ1 (primary). How accurately can a moving rescuer estimate the bearing of a buried transmitter from LoRa measurements? | Frozen ensemble against the same walk without radio observations | 7.2-7.3 |
-| RQ2. How does changing walking direction affect accuracy and the ability to distinguish left from right? | Straight versus 45, 90 and 135 degree turns; before versus after | 7.4-7.6 |
-| RQ3. What does a second receiver add compared with either receiver alone? | Shoulder, waist and both on matched observations | 7.5 |
-| RQ4. To what extent can learning-based signal processing improve Bayesian direction estimation? | Compare ESN processing with temporal averaging and their ensemble on matched validation observations | 7.1 |
-| RQ5. How reliable are estimates and uncertainty measures across observed conditions? | Coverage, width, geometry, cross-transfer and legs held out from fitting | 7.6-7.8 |
+| Main question: directional guidance during the initial search | Frozen ensemble against the same walk without radio observations | 7.2-7.3 |
+| RQ1. How can spatial and temporal variations in received LoRa signal strength be used to estimate the direction of a buried transmitter? | Body shadowing, temporal averaging, ESN processing and sequential estimation | 5.4-5.6, 7.1-7.3 |
+| RQ2. How do rescuer movement and receiver configuration influence the accuracy and reliability of directional estimates? | Turn angles, matched receiver comparisons, geometry, calibration and robustness | 7.4-7.8 |
+
+### 1.3 Main Contributions
+
+Present the field dataset and signal analysis, sequential Bayesian estimator, comparison of ESN processing with averaging, and evaluation of movement, receiver placement and uncertainty as contributions.
+
+### 1.4 Thesis Organization
+
+Connect rescue requirements, field evidence, model design, evaluation and limitations.
 
 ## 2. Avalanche Search and Rescue
 
@@ -57,7 +69,7 @@ Build a table with columns **Study | Environment | Receivers | Measurements | Me
 1. **Measurement Site and Experimental Scenario:** Fuciade, earlier campaigns, artificial snow mound, terrain, elevation and conditions. Draw one annotated map showing both crosses and transmitter location; reuse its orientation and arm labels in Chapter 7.
 2. **Hardware and Sensor Configuration:** tabulate A1, B2 and C3 burial depths and antenna orientations. Show the two front-mounted receivers (shoulder and waist), custom devices and smartphone GPS. Do not describe the pair as front/back.
 3. **Measurement Protocol:** two days, one operator, seven runs, north and south crosses, eight arms per cross, checkpoints, walking order and inbound/outbound legs. Separate recorded walks from the later path reconstruction.
-4. **Dataset Construction:** raw logs, timestamps, synchronization, integration, cleaning, sampling rates and missing observations. Give counts before and after exclusions.
+4. **Dataset Construction:** raw logs, timestamps, synchronization, integration, cleaning, sampling rates and missing observations. Distinguish the 112 legs in early campaign summaries from the 100 development legs (6.2).
 5. **Recorded Variables and Ground Truth:** list units, measured versus derived quantities, reference positions and bearings, uncertainties and what was not recorded. Mark inputs available online versus labels used only for scoring.
 
 ## 5. Exploratory Data Analysis
@@ -77,19 +89,25 @@ Use development data to motivate the method. Identify any prior exposure to meas
 
 Specify a stationary buried transmitter, a moving operator and online observations. Draw world bearing, walking heading and relative direction in the same figure. Define the world-bearing target, estimator output and reference direction before any errors are reported.
 
-### 6.2 Data Preprocessing and Feature Construction
+### 6.2 Dataset Partitioning and Data Leakage Prevention
+
+The original split assigned 56 same-run inbound/outbound pairs to six reserved test pairs and 50 development pairs (five folds, 40 training and 10 validation pairs per fold). The six-pair test was never scored. Exclude its 12 legs and touching transitions from filter fitting. Early descriptive summaries included all 112 legs, so exclusion from fitting does not imply no prior exposure.
+
+### 6.3 Signal Preprocessing and Normalization
+
+Average single-receiver levels or the two-receiver contrast over a causal ten-second window for S3 or M9 respectively. M10 instead divides the contrast by a fixed 10 dB, with zero and a separate indicator for missing inputs. No dataset-wide mean or standard deviation is fitted.
 
 Describe per-second median RSSI, single-receiver level and shoulder minus waist contrast. Document missing-data treatment, GPS course validity, speed gate, segment averaging, turn detection and state resets. Distinguish GPS use in filter geometry from learned signal features; audit inputs for truth, site and trajectory identifiers.
 
-### 6.3 Bayesian Grid Filter
+### 6.4 Bayesian Grid Filter
 
 Explain the static position grid, prior around the first fix, body-shadow likelihood, rotation, segment bias and sequential updates. Define the posterior map, circular direction estimate and uncertainty arcs. Show a worked update; put detailed parameter tables in Appendix B.
 
-### 6.4 Echo State Network (ESN)
+### 6.5 Echo State Network (ESN)
 
 Describe the input history, reservoir, readout target, fitting procedure and reset on turns. Explain how its output enters the observation model. Contrast direct fitting with iterative training; report fit diagnostics rather than inventing an epoch loss curve.
 
-### 6.5 Model Configurations and Fitting with One and Two Receivers
+### 6.6 Model Configurations and Parameter Estimation
 
 | Configuration | Receivers | Signal processing | Role |
 |---|---|---|---|
@@ -101,18 +119,20 @@ Describe the input history, reservoir, readout target, fitting procedure and res
 
 Draw both branches feeding the final estimate. Explain parameter fitting, hyperparameters, selection criterion and freeze point. The ESN is not an independent competitor to Bayes. Include single-receiver ESN comparisons at validation where tested, not as an assumed full factorial final test.
 
-### 6.6 Validation Strategy
+### 6.7 Training, Cross-Validation and Model Selection
 
-Separate leave-one-run-out development checks from cross-transfer. Fit north to evaluate south and conversely in the final test. Exclude the 12 held-out legs and adjacent transitions from fitting. Explain leakage checks, selection history and what was frozen. Early descriptive summaries included all 112 legs. Exclusion from fitting does not establish that nobody examined those measurements.
+Compare leave-one-run-out validation (six runs for fitting, one for validation) and cross-transfer on the development data. Explain inner leave-one-run-out ESN leak-rate selection, cross-fitted readouts, leakage checks, selection history and what was frozen.
 
-### 6.7 Final Experimental Protocol
+### 6.8 Final Experimental Protocol
+
+Fit on the four north runs to evaluate south and the three south runs to evaluate north, retaining the exclusions in 6.2. Both crosses informed model development. Of 392 reconstructed paths, 78 include a reserved leg and 314 use only development legs. This is not an independent campaign.
 
 - **Construction:** join inbound and outbound legs from the same run, excluding U-turns. Eight starts times seven exits times seven runs gives 392 paths. Opposite arms give the straight control. Show the path clock, omitted centre observations and instantaneous turn. Check the 49 consecutive cases against continuous recordings.
 - **Conditions:** reset the prior and model memory at each start. Use one transmitter's readings at a time, with the other readings absent. Distinguish fitting on three transmitters from observing only one. Compare both turn directions and magnitudes.
 - **References:** remove all signals to isolate prior and motion information; use whole-run memory to quantify cold-start cost; use simultaneous transmitters as a reference, not the primary result. Match seconds, paths and transmitter for receiver and component comparisons.
 - **Predictions:** state the expected straight-line ambiguity, improvement after turning and transmitter ordering. Report departures from expectations, including any improvement on straight paths. No retrospective pass threshold.
 
-### 6.8 Evaluation Metrics and Statistical Analysis
+### 6.9 Evaluation Metrics and Statistical Analysis
 
 - Define absolute wrapped bearing error, signed error convention, mean, median and threshold fractions. Specify whether a distribution counts seconds or paths. Use common initial, last pre-turn and final ten-second windows.
 - Final error: average the last ten seconds of each path, average paths within each run, then equally weight seven run means. For turn benefit subtract final from pre-turn error and compare against straight passages.
@@ -124,7 +144,7 @@ Separate leave-one-run-out development checks from cross-transfer. Fit north to 
 
 The slide numbers below refer to the 7 December 2026 presentation (33 main slides, 24 backup). Slides 1-3 explain revisions, 4-9 motivate Sections 6.1 and 6.7-6.8. Use the same transmitter order, time axis, angle units and references throughout. Label the sample unit, exclusions and interval method on every figure. Give results for A1, B2 and C3 separately, not just averages.
 
-### 7.1 Model Validation and Selection (RQ4; slides 30-32)
+### 7.1 Model Validation and Selection (RQ1; slides 30-32)
 
 Which model proceeds to the final test? Compare averaging, ESN and the ensemble on matched validation observations; report single-receiver development experiments separately. Show fitting and held-out residuals for each learned component, then angular error across runs and crosses. The deck's 16.5 versus 16.7 degrees concerns the fitting check, not cold-start path accuracy. Similar values are evidence against a large observed gap, not proof of no overfitting.
 
@@ -153,19 +173,19 @@ Add the individual filter components as supporting rows. Do not substitute the b
 
 Does turning resolve a geometric ambiguity rather than simply add time? Compare correct-side accuracy before and after the centre, against chance and against straight passages. Plot pre-turn minus final error by angle, transmitter and turn direction where supported. Include time to resolution and unresolved cases. Do not infer that the largest turn must be best.
 
-### 7.5 Effect of Receiver Configuration (RQ2-RQ3; slides 23-24)
+### 7.5 Effect of Receiver Configuration (RQ2; slides 23-24)
 
 Compare shoulder only, waist only and both on the same paths, times and transmitter. The rounded deck means are about 58, 62 and 47 degrees respectively, versus 77 without signal. Show correct-side accuracy and turn benefit for each configuration, not only overall error. Reserve equipment trade-offs for 8.3.
 
-### 7.6 Spatial and Geometrical Analysis of Localization Errors (RQ2, RQ5; slides 16-20)
+### 7.6 Spatial and Geometrical Analysis of Localization Errors (RQ2; slides 16-20)
 
 Show the start-by-exit matrices, best and worst paths and marginal patterns by arm. Draw the errors on the site map. Compare crosses in the original orientation and after the exploratory half-turn alignment. Report correlations, uncertainty and what was chosen after inspection. Explore transmitter direction relative to the first leg, mirror predictions, angular separation, signal level, rotation, heading uncertainty and left/right asymmetry. Separate evidence supporting an explanation from unresolved clues. The protocol planned the matrices; the explanations on slides 17-20 were post-hoc.
 
-### 7.7 Uncertainty Quantification and Calibration (RQ5; slides 25-28)
+### 7.7 Uncertainty Quantification and Calibration (RQ2; slides 25-28)
 
 Follow the probability map through three moments on one path. Draw the bearing and arc, then compare 50% and 90% nominal coverage with observed coverage by device and phase. Plot error against arc width. For A1, a final 90% arc about 156 degrees wide is not a 156-degree prediction error; compare with the 35.5-degree final mean error. Discuss how coverage and sharpness can disagree.
 
-### 7.8 Robustness and Generalization (RQ5; slides 5, 29 and backup)
+### 7.8 Robustness and Generalization (RQ2; slides 5, 29 and backup)
 
 Compare the 78 paths touching at least one of the 12 legs held out from fitting with the other 314. Show matched comparisons and their spread. Check consistency by run and cross, the 49 joined versus continuously recorded paths (64.7 versus 64.0 degrees in the deck), and cold start versus whole-run memory. Do not claim equivalence from a small difference or external validation from two crosses at one site.
 
@@ -190,7 +210,7 @@ Use a table with one row per RQ: **question | decisive comparison | finding and 
 
 ## 9. Conclusions
 
-1. **Answers to the Research Questions:** answer RQ1-RQ5 in order with the strongest supported result and one qualification each.
+1. **Answers to the Research Questions:** use RQ1 and RQ2 to answer the central question about directional guidance, with the strongest supported result and one qualification each.
 2. **Main Scientific Contributions:** field characterization, directional ambiguity, sequential estimation and evidence about motion, receiver configuration and reliability. Distinguish contributions from reused methods.
 3. **Future Research Directions:** prioritize independent validation, then deployment and search outcomes. No new experiments or detailed result tables here.
 
@@ -215,7 +235,7 @@ Source files under the workspace's `ms_thesis_drafts` directory:
 
 ## Experimental gap checklist
 
-**Audit: 27 December 2026.** All five questions have experimental evidence. Writing can start now. The open items below require field-record checks, analysis of saved data, figure preparation or reporting, not a new campaign or model training. Check an item when its evidence is recorded in the thesis or, if unavailable, its absence and consequences are explicit.
+**Audit: 27 December 2026.** The five original analyses have experimental evidence. Writing can start now. The open items below require field-record checks, analysis of saved data, figure preparation or reporting, not a new campaign or model training. Check an item when its evidence is recorded in the thesis or, if unavailable, its absence and consequences are explicit.
 
 Paths below are relative to `ms_thesis_drafts` unless noted. **Final** means `10_path_test\data\output\20261129T131721Z_path_test_final`; **Fit** means `10_path_test\data\output\20261203T233633Z_fit_check`. Use `Final\stats` and `Final\figures`, not the rehearsal, temporary copies or slide transcriptions. The numerical checks below are for reproducing the proposed tables, not additional independent experiments.
 
@@ -238,10 +258,10 @@ Paths below are relative to `ms_thesis_drafts` unless noted. **Final** means `10
 
 ### Chapter 6 and Appendices B-C: make the protocol reproducible
 
-- [ ] **6.1-6.4 Figures and parameter tables.** Adapt `slide_relative_direction.svg`, `slide_processing_pipeline.svg`, `build_steps.png`, `front_ends.png` and `esn_ensemble.svg` from the presentation folders. Include a worked prior-likelihood-posterior update. Specify grid, prior, likelihood, bias, speed and heading gates, missing-data rules, reset conditions, ESN inputs, targets, seeds, reservoir and readout settings. Separate fixed choices from fold-fitted parameters in `Final\fold_parameters*.csv`.
-- [ ] **6.5-6.7 Selection chronology.** Reconcile `08_filter\FREEZE.md`, its single-transmitter addendum, `10_path_test\PROTOCOL.md` and the final manifest. Name the actual selection criterion, code revision and amendments. Separate the unscored six-pair proposal, frozen path test and December reporting changes. Verify exclusion of held-out legs and touching transitions from fits, and that identifiers and truth labels do not enter prediction. Explain which GPS inputs are available online.
-- [ ] **6.8 Metric audit.** Use wrapped world-bearing error throughout. In `per_path.csv` use `world_final`, `world_gain`, `world_within30`, `world_within45`, `lrw_*` and `resolvedw_*`; check each other table's schema. Do not substitute `err_final`, `gain`, `lr_*` or figures ending in `_protocol`. For older validation outputs use `world_err_mean` where available, otherwise recompute from saved bearings or explicitly separate incompatible scores.
-- [ ] **6.8 Statistical conventions.** Use seven equally weighted run means for the primary display, with 95% t intervals (6 degrees of freedom); label run-resampling intervals separately. Give eligible seconds, paths and runs for each subset, especially side resolution and matched comparisons. Distinguish a mean interval from path dispersion and predictive arc width. Report paired differences on common observations, not differences between endpoints of separate intervals.
+- [ ] **6.1-6.5 Figures and parameter tables.** Adapt `slide_relative_direction.svg`, `slide_processing_pipeline.svg`, `build_steps.png`, `front_ends.png` and `esn_ensemble.svg` from the presentation folders. Include a worked prior-likelihood-posterior update. Specify grid, prior, likelihood, bias, speed and heading gates, missing-data rules, reset conditions, ESN inputs, targets, seeds, reservoir and readout settings. Separate fixed choices from fold-fitted parameters in `Final\fold_parameters*.csv`.
+- [ ] **6.6-6.8 Selection chronology.** Reconcile `08_filter\FREEZE.md`, its single-transmitter addendum, `10_path_test\PROTOCOL.md` and the final manifest. Name the actual selection criterion, code revision and amendments. Separate the unscored six-pair proposal, frozen path test and December reporting changes. Verify exclusion of held-out legs and touching transitions from fits, and that identifiers and truth labels do not enter prediction. Explain which GPS inputs are available online.
+- [ ] **6.9 Metric audit.** Use wrapped world-bearing error throughout. In `per_path.csv` use `world_final`, `world_gain`, `world_within30`, `world_within45`, `lrw_*` and `resolvedw_*`; check each other table's schema. Do not substitute `err_final`, `gain`, `lr_*` or figures ending in `_protocol`. For older validation outputs use `world_err_mean` where available, otherwise recompute from saved bearings or explicitly separate incompatible scores.
+- [ ] **6.9 Statistical conventions.** Use seven equally weighted run means for the primary display, with 95% t intervals (6 degrees of freedom); label run-resampling intervals separately. Give eligible seconds, paths and runs for each subset, especially side resolution and matched comparisons. Distinguish a mean interval from path dispersion and predictive arc width. Report paired differences on common observations, not differences between endpoints of separate intervals.
 
 ### Chapter 7: complete two analyses from saved predictions
 
@@ -249,7 +269,7 @@ Paths below are relative to `ms_thesis_drafts` unless noted. **Final** means `10
 
 - [ ] Export a reproducible paired table or interval plot from `Final\stats\per_path.csv`. Match run, path, final ten seconds and transmitter for the radio models. Average the three separate transmitter scores, not the simultaneous `all` condition. Compare that average with the single `none` baseline on the same paths. For each run calculate reference error minus ensemble error, then report the mean difference, its 95% t interval and the number of positive run differences. Round only at the end. Include per-transmitter results in the supplement.
 
-Cold-start checks in degrees; positive means lower ensemble error. These are not the whole-run validation results for RQ4.
+Cold-start checks in degrees; positive means lower ensemble error. These are not the whole-run validation results for RQ1.
 
 | Reference | Mean difference | 95% paired interval | Runs favoring ensemble |
 |---|---:|---:|---:|

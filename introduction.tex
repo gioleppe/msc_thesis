@@ -6,20 +6,20 @@
 % - State the research questions, contributions and thesis roadmap.
 \chapter{Introduction}
 
-\begin{itemize}
-\item Avalanche risk in the mountains and the role of climate change
-\item Why rapid localization matters in avalanche search and rescue (SAR)
-\item How LoRa could complement standard avalanche transceivers during the initial search
-\item Why assessing this role requires field measurements of LoRa signal strength from buried transmitters
-\end{itemize}
+\section{Motivation and Research Context}
+LoRa could complement avalanche transceivers by indicating which way to search, not where to dig.
 
-\noindent\textbf{Research questions}
+\section{Research Objectives and Questions}
+\textbf{Main question.} To what extent can LoRa signal strength measurements collected by a moving rescuer provide directional guidance towards a buried transmitter during the initial phase of avalanche search and rescue?
+
+Supporting questions:
 \begin{enumerate}
-\item[RQ1] How accurately can a moving rescuer estimate the bearing of a buried transmitter from LoRa measurements?
-\item[RQ2] How does changing walking direction affect accuracy and the ability to distinguish left from right?
-\item[RQ3] What does a second receiver add compared with either receiver alone?
-\item[RQ4] To what extent can learning-based signal processing improve Bayesian direction estimation?
-\item[RQ5] How reliable are the estimates and their uncertainty measures across the observed conditions?
+\item[RQ1] How can spatial and temporal variations in received LoRa signal strength be used to estimate the direction of a buried transmitter?
+\item[RQ2] How do rescuer movement and receiver configuration influence the accuracy and reliability of directional estimates?
 \end{enumerate}
 
-\noindent Contributions: field measurements, a sequential bearing estimator and a controlled comparison of search paths. Outline of the thesis.
+\section{Main Contributions}
+Field data and signal analysis; a Bayesian estimator comparing temporal averaging and echo state networks; tests of turns, receiver placement and uncertainty calibration.
+
+\section{Thesis Organization}
+From rescue requirements and field evidence to model design, evaluation and limits.
